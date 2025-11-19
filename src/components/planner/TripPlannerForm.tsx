@@ -39,12 +39,14 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('Form submitted with data:', formData);
     if (formData.state && formData.selectedDestinations.length > 0 && formData.days && formData.budget) {
       onGenerate(formData);
     }
   };
 
   const toggleInterest = (interestId: string) => {
+    console.log('Toggling interest:', interestId);
     setFormData(prev => ({
       ...prev,
       interests: prev.interests.includes(interestId)
@@ -53,14 +55,34 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
     }));
   };
 
+  const handleStateChange = (value: string) => {
+    console.log('State changed to:', value);
+    setFormData(prev => ({...prev, state: value, selectedDestinations: []}));
+  };
+
+  const handleBudgetChange = (value: string) => {
+    console.log('Budget changed to:', value);
+    setFormData(prev => ({...prev, budget: value}));
+  };
+
+  const handleTransportChange = (transportId: string) => {
+    console.log('Transport changed to:', transportId);
+    setFormData(prev => ({...prev, transport: transportId}));
+  };
+
+  const handleAccommodationChange = (value: string) => {
+    console.log('Accommodation changed to:', value);
+    setFormData(prev => ({...prev, accommodation: value}));
+  };
+
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
       {/* State Selection */}
       <div className="space-y-3">
         <Label className="text-lg font-semibold">Which state do you want to explore?</Label>
         <Select 
-          {...(formData.state && { value: formData.state })}
-          onValueChange={(value) => setFormData({...formData, state: value, selectedDestinations: []})}
+          value={formData.state || undefined}
+          onValueChange={handleStateChange}
         >
           <SelectTrigger className="w-full h-12 text-base">
             <SelectValue placeholder="Select a state" />
@@ -80,7 +102,10 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
         <DestinationSelector
           state={formData.state}
           selectedDestinations={formData.selectedDestinations}
-          onDestinationsChange={(destinations) => setFormData({...formData, selectedDestinations: destinations})}
+          onDestinationsChange={(destinations) => {
+            console.log('Destinations changed to:', destinations);
+            setFormData(prev => ({...prev, selectedDestinations: destinations}));
+          }}
         />
       )}
 
@@ -93,7 +118,11 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
             min="1"
             max="30"
             value={formData.days}
-            onChange={(e) => setFormData({...formData, days: parseInt(e.target.value)})}
+            onChange={(e) => {
+              const days = parseInt(e.target.value) || 1;
+              console.log('Days changed to:', days);
+              setFormData(prev => ({...prev, days}));
+            }}
             className="h-12 text-base"
             required
           />
@@ -102,8 +131,8 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
         <div className="space-y-3">
           <Label className="text-lg font-semibold">Budget per person</Label>
           <Select 
-            {...(formData.budget && { value: formData.budget })}
-            onValueChange={(value) => setFormData({...formData, budget: value})}
+            value={formData.budget || undefined}
+            onValueChange={handleBudgetChange}
           >
             <SelectTrigger className="h-12 text-base">
               <SelectValue placeholder="Select budget range" />
@@ -125,16 +154,16 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
           {travelInterests.map((interest) => (
             <div
               key={interest.id}
-              className={`flex items-center space-x-3 p-4 rounded-lg border-2 cursor-pointer transition-all ${
+              className={`flex items-center space-x-3 p-4 rounded-lg border-2 cursor-pointer transition-all hover:scale-105 ${
                 formData.interests.includes(interest.id)
-                  ? 'border-primary bg-saffron-50'
-                  : 'border-gray-200 hover:border-gray-300'
+                  ? 'border-primary bg-saffron-50 shadow-md'
+                  : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
               }`}
               onClick={() => toggleInterest(interest.id)}
             >
               <Checkbox
                 checked={formData.interests.includes(interest.id)}
-                className="pointer-events-none"
+                onCheckedChange={() => toggleInterest(interest.id)}
               />
               <div className="flex items-center gap-2">
                 <span className="text-2xl">{interest.icon}</span>
@@ -152,12 +181,12 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
           {transportModes.map((mode) => (
             <div
               key={mode.id}
-              className={`p-4 rounded-lg border-2 cursor-pointer transition-all text-center ${
+              className={`p-4 rounded-lg border-2 cursor-pointer transition-all text-center hover:scale-105 ${
                 formData.transport === mode.id
-                  ? 'border-primary bg-saffron-50'
-                  : 'border-gray-200 hover:border-gray-300'
+                  ? 'border-primary bg-saffron-50 shadow-md'
+                  : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
               }`}
-              onClick={() => setFormData({...formData, transport: mode.id})}
+              onClick={() => handleTransportChange(mode.id)}
             >
               <div className="text-3xl mb-2">{mode.icon}</div>
               <div className="font-medium text-sm">{mode.label}</div>
@@ -173,8 +202,8 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
       <div className="space-y-3">
         <Label className="text-lg font-semibold">Accommodation preference</Label>
         <Select 
-          {...(formData.accommodation && { value: formData.accommodation })}
-          onValueChange={(value) => setFormData({...formData, accommodation: value})}
+          value={formData.accommodation || undefined}
+          onValueChange={handleAccommodationChange}
         >
           <SelectTrigger className="h-12 text-base">
             <SelectValue placeholder="Select accommodation type" />
@@ -195,7 +224,7 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
         <Textarea
           placeholder="E.g., I'm vegetarian, traveling with kids, prefer morning activities, etc."
           value={formData.additionalInfo}
-          onChange={(e) => setFormData({...formData, additionalInfo: e.target.value})}
+          onChange={(e) => setFormData(prev => ({...prev, additionalInfo: e.target.value}))}
           className="min-h-24 text-base"
         />
       </div>

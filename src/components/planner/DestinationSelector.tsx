@@ -15,6 +15,7 @@ const DestinationSelector = ({ state, selectedDestinations, onDestinationsChange
   if (!stateData) return null;
 
   const toggleDestination = (destinationName: string) => {
+    console.log('Toggling destination:', destinationName);
     if (selectedDestinations.includes(destinationName)) {
       onDestinationsChange(selectedDestinations.filter(d => d !== destinationName));
     } else {
@@ -43,38 +44,42 @@ const DestinationSelector = ({ state, selectedDestinations, onDestinationsChange
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">
-        {stateData.destinations.map((destination) => (
-          <div
-            key={destination.name}
-            className={`group flex items-start space-x-4 p-4 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md ${
-              selectedDestinations.includes(destination.name)
-                ? 'border-primary bg-saffron-50'
-                : 'border-gray-200 hover:border-gray-300'
-            }`}
-            onClick={() => toggleDestination(destination.name)}
-          >
-            <Checkbox
-              checked={selectedDestinations.includes(destination.name)}
-              className="mt-1 pointer-events-none"
-            />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <MapPin className="h-4 w-4 text-primary flex-shrink-0" />
-                <h4 className="font-semibold text-gray-900">{destination.name}</h4>
-              </div>
-              <p className="text-sm text-gray-600 mb-2">{destination.description}</p>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className={`text-xs px-2 py-1 rounded-full ${categoryColors[destination.category]}`}>
-                  {destination.category.replace('-', ' ')}
-                </span>
-                <span className="text-xs text-gray-500 flex items-center gap-1">
-                  <Clock className="h-3 w-3" />
-                  Best: {destination.bestTime}
-                </span>
+        {stateData.destinations.map((destination) => {
+          const isSelected = selectedDestinations.includes(destination.name);
+          return (
+            <div
+              key={destination.name}
+              className={`group flex items-start space-x-4 p-4 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md hover:scale-[1.02] ${
+                isSelected
+                  ? 'border-primary bg-saffron-50 shadow-sm'
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}
+              onClick={() => toggleDestination(destination.name)}
+            >
+              <Checkbox
+                checked={isSelected}
+                onCheckedChange={() => toggleDestination(destination.name)}
+                className="mt-1"
+              />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <MapPin className="h-4 w-4 text-primary flex-shrink-0" />
+                  <h4 className="font-semibold text-gray-900">{destination.name}</h4>
+                </div>
+                <p className="text-sm text-gray-600 mb-2">{destination.description}</p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className={`text-xs px-2 py-1 rounded-full ${categoryColors[destination.category]}`}>
+                    {destination.category.replace('-', ' ')}
+                  </span>
+                  <span className="text-xs text-gray-500 flex items-center gap-1">
+                    <Clock className="h-3 w-3" />
+                    Best: {destination.bestTime}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {selectedDestinations.length === 0 && (
