@@ -47,18 +47,18 @@ const DestinationSelector = ({ state, selectedDestinations, onDestinationsChange
         {stateData.destinations.map((destination) => {
           const isSelected = selectedDestinations.includes(destination.name);
           return (
-            <div
+            <label
               key={destination.name}
               className={`group flex items-start space-x-4 p-4 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md hover:scale-[1.02] ${
                 isSelected
                   ? 'border-primary bg-saffron-50 shadow-sm'
                   : 'border-gray-200 hover:border-gray-300'
               }`}
-              onClick={() => toggleDestination(destination.name)}
             >
               <Checkbox
                 checked={isSelected}
-                className="mt-1 pointer-events-none"
+                onCheckedChange={() => toggleDestination(destination.name)}
+                className="mt-1"
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
@@ -76,7 +76,7 @@ const DestinationSelector = ({ state, selectedDestinations, onDestinationsChange
                   </span>
                 </div>
               </div>
-            </div>
+            </label>
           );
         })}
       </div>
