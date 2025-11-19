@@ -58,8 +58,10 @@ const DestinationSelector = ({ state, selectedDestinations, onDestinationsChange
             >
               <Checkbox
                 checked={isSelected}
-                onCheckedChange={() => toggleDestination(destination.name)}
-                className="mt-1"
+                onCheckedChange={(e) => {
+                  e.preventDefault?.();
+                }}
+                className="mt-1 pointer-events-none"
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
@@ -83,7 +85,7 @@ const DestinationSelector = ({ state, selectedDestinations, onDestinationsChange
       </div>
 
       {selectedDestinations.length === 0 && (
-        <p className="text-sm text-gray-500 text-center py-4">
+        <p className="text-sm text-center py-4 text-gray-500">
           Select at least one destination to continue
         </p>
       )}
