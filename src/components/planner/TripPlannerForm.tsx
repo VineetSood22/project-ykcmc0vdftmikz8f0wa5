@@ -59,7 +59,7 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
       <div className="space-y-3">
         <Label className="text-lg font-semibold">Which state do you want to explore?</Label>
         <Select 
-          value={formData.state || undefined} 
+          {...(formData.state && { value: formData.state })}
           onValueChange={(value) => setFormData({...formData, state: value, selectedDestinations: []})}
         >
           <SelectTrigger className="w-full h-12 text-base">
@@ -101,7 +101,10 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
 
         <div className="space-y-3">
           <Label className="text-lg font-semibold">Budget per person</Label>
-          <Select value={formData.budget || undefined} onValueChange={(value) => setFormData({...formData, budget: value})}>
+          <Select 
+            {...(formData.budget && { value: formData.budget })}
+            onValueChange={(value) => setFormData({...formData, budget: value})}
+          >
             <SelectTrigger className="h-12 text-base">
               <SelectValue placeholder="Select budget range" />
             </SelectTrigger>
@@ -169,7 +172,10 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
       {/* Accommodation */}
       <div className="space-y-3">
         <Label className="text-lg font-semibold">Accommodation preference</Label>
-        <Select value={formData.accommodation || undefined} onValueChange={(value) => setFormData({...formData, accommodation: value})}>
+        <Select 
+          {...(formData.accommodation && { value: formData.accommodation })}
+          onValueChange={(value) => setFormData({...formData, accommodation: value})}
+        >
           <SelectTrigger className="h-12 text-base">
             <SelectValue placeholder="Select accommodation type" />
           </SelectTrigger>
