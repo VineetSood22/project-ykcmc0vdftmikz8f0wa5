@@ -55,8 +55,7 @@ const DestinationSelector = ({ state, selectedDestinations, onDestinationsChange
           >
             <Checkbox
               checked={selectedDestinations.includes(destination.name)}
-              onCheckedChange={() => toggleDestination(destination.name)}
-              className="mt-1"
+              className="mt-1 pointer-events-none"
             />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
