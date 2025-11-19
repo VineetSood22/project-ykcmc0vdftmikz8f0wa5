@@ -58,9 +58,6 @@ const DestinationSelector = ({ state, selectedDestinations, onDestinationsChange
             >
               <Checkbox
                 checked={isSelected}
-                onCheckedChange={(e) => {
-                  e.preventDefault?.();
-                }}
                 className="mt-1 pointer-events-none"
               />
               <div className="flex-1 min-w-0">
