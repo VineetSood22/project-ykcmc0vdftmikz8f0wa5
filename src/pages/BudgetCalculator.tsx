@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Calculator, IndianRupee, Loader2 } from 'lucide-react';
+import { Calculator, IndianRupee, Loader2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import Header from '@/components/landing/Header';
 import Footer from '@/components/landing/Footer';
 import BudgetBreakdown from '@/components/planner/BudgetBreakdown';
@@ -16,6 +17,7 @@ const BudgetCalculator = () => {
   const { toast } = useToast();
   const [isCalculating, setIsCalculating] = useState(false);
   const [budgetResult, setBudgetResult] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     destination: '',
     days: '',
@@ -24,25 +26,82 @@ const BudgetCalculator = () => {
     foodPreference: '',
   });
 
+  const validateForm = () => {
+    if (!formData.destination) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please select a destination',
+        variant: 'destructive',
+      });
+      return false;
+    }
+    if (!formData.days || parseInt(formData.days) < 1) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please enter the number of days',
+        variant: 'destructive',
+      });
+      return false;
+    }
+    if (!formData.travelers || parseInt(formData.travelers) < 1) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please enter the number of travelers',
+        variant: 'destructive',
+      });
+      return false;
+    }
+    if (!formData.accommodation) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please select accommodation type',
+        variant: 'destructive',
+      });
+      return false;
+    }
+    if (!formData.foodPreference) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please select food preference',
+        variant: 'destructive',
+      });
+      return false;
+    }
+    return true;
+  };
+
   const handleCalculate = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    console.log('Form data:', formData);
+    
+    if (!validateForm()) {
+      return;
+    }
+
     setIsCalculating(true);
+    setError(null);
 
     try {
-      const prompt = `Calculate a detailed travel budget for:
-Destination: ${formData.destination}
-Duration: ${formData.days} days
-Number of travelers: ${formData.travelers}
-Accommodation type: ${formData.accommodation}
-Food preference: ${formData.foodPreference}
+      console.log('Starting budget calculation...');
+      
+      const prompt = `Calculate a detailed travel budget for a trip to ${formData.destination}, India.
 
-Provide:
-1. Total estimated cost per person
-2. Detailed breakdown: transport, accommodation, food, activities, miscellaneous
-3. Money-saving tips specific to this destination
-4. Best month to visit for budget travelers
+Trip Details:
+- Duration: ${formData.days} days
+- Number of travelers: ${formData.travelers} people
+- Accommodation: ${formData.accommodation}
+- Food preference: ${formData.foodPreference}
 
-Use real current prices for India.`;
+Please provide a realistic budget estimate with:
+1. Total cost per person in Indian Rupees
+2. Breakdown by category (transport, accommodation, food, activities, miscellaneous)
+3. 3-5 practical money-saving tips for this destination
+4. Best month to visit for budget-conscious travelers
+
+Base your estimates on current 2024 prices in India.`;
+
+      console.log('Calling AI with prompt...');
 
       const response = await invokeLLM({
         prompt,
@@ -67,18 +126,31 @@ Use real current prices for India.`;
         }
       });
 
-      console.log('Budget calculation response:', response);
+      console.log('Budget calculation successful:', response);
       setBudgetResult(response);
 
       toast({
         title: 'Budget Calculated! 💰',
         description: 'Your trip estimate is ready.',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error calculating budget:', error);
+      
+      let errorMessage = 'Unable to calculate budget. ';
+      
+      if (error?.message?.includes('fetch')) {
+        errorMessage += 'Network connection issue. Please check your internet connection and try again.';
+      } else if (error?.message) {
+        errorMessage += error.message;
+      } else {
+        errorMessage += 'Please try again in a moment.';
+      }
+      
+      setError(errorMessage);
+      
       toast({
         title: 'Calculation Failed',
-        description: 'Please try again.',
+        description: 'There was a problem calculating your budget. Please try again.',
         variant: 'destructive',
       });
     } finally {
@@ -103,6 +175,14 @@ Use real current prices for India.`;
         </section>
 
         <div className="container mx-auto px-4 py-12">
+          {error && (
+            <Alert variant="destructive" className="mb-6 max-w-2xl mx-auto">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Error</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+
           {!budgetResult ? (
             <div className="max-w-2xl mx-auto">
               <Card className="shadow-xl border-2">
@@ -115,11 +195,16 @@ Use real current prices for India.`;
                 <CardContent className="p-8">
                   <form onSubmit={handleCalculate} className="space-y-6">
                     <div className="space-y-3">
-                      <Label className="text-base font-semibold">Destination</Label>
+                      <Label className="text-base font-semibold">
+                        Destination <span className="text-red-500">*</span>
+                      </Label>
                       <Select
-                        value={formData.destination}
-                        onValueChange={(value) => setFormData({...formData, destination: value})}
-                        required
+                        value={formData.destination || undefined}
+                        onValueChange={(value) => {
+                          console.log('Destination selected:', value);
+                          setFormData({...formData, destination: value});
+                          setError(null);
+                        }}
                       >
                         <SelectTrigger className="h-12 text-base">
                           <SelectValue placeholder="Select destination" />
@@ -136,40 +221,53 @@ Use real current prices for India.`;
 
                     <div className="grid md:grid-cols-2 gap-6">
                       <div className="space-y-3">
-                        <Label className="text-base font-semibold">Number of Days</Label>
+                        <Label className="text-base font-semibold">
+                          Number of Days <span className="text-red-500">*</span>
+                        </Label>
                         <Input
                           type="number"
                           min="1"
                           max="30"
                           value={formData.days}
-                          onChange={(e) => setFormData({...formData, days: e.target.value})}
+                          onChange={(e) => {
+                            setFormData({...formData, days: e.target.value});
+                            setError(null);
+                          }}
                           className="h-12 text-base"
                           placeholder="e.g., 5"
-                          required
                         />
                       </div>
 
                       <div className="space-y-3">
-                        <Label className="text-base font-semibold">Number of Travelers</Label>
+                        <Label className="text-base font-semibold">
+                          Number of Travelers <span className="text-red-500">*</span>
+                        </Label>
                         <Input
                           type="number"
                           min="1"
                           max="20"
                           value={formData.travelers}
-                          onChange={(e) => setFormData({...formData, travelers: e.target.value})}
+                          onChange={(e) => {
+                            setFormData({...formData, travelers: e.target.value});
+                            setError(null);
+                          }}
                           className="h-12 text-base"
                           placeholder="e.g., 2"
-                          required
                         />
                       </div>
                     </div>
 
                     <div className="space-y-3">
-                      <Label className="text-base font-semibold">Accommodation Type</Label>
+                      <Label className="text-base font-semibold">
+                        Accommodation Type <span className="text-red-500">*</span>
+                      </Label>
                       <Select
-                        value={formData.accommodation}
-                        onValueChange={(value) => setFormData({...formData, accommodation: value})}
-                        required
+                        value={formData.accommodation || undefined}
+                        onValueChange={(value) => {
+                          console.log('Accommodation selected:', value);
+                          setFormData({...formData, accommodation: value});
+                          setError(null);
+                        }}
                       >
                         <SelectTrigger className="h-12 text-base">
                           <SelectValue placeholder="Select accommodation" />
@@ -184,11 +282,16 @@ Use real current prices for India.`;
                     </div>
 
                     <div className="space-y-3">
-                      <Label className="text-base font-semibold">Food Preference</Label>
+                      <Label className="text-base font-semibold">
+                        Food Preference <span className="text-red-500">*</span>
+                      </Label>
                       <Select
-                        value={formData.foodPreference}
-                        onValueChange={(value) => setFormData({...formData, foodPreference: value})}
-                        required
+                        value={formData.foodPreference || undefined}
+                        onValueChange={(value) => {
+                          console.log('Food preference selected:', value);
+                          setFormData({...formData, foodPreference: value});
+                          setError(null);
+                        }}
                       >
                         <SelectTrigger className="h-12 text-base">
                           <SelectValue placeholder="Select food preference" />
@@ -210,7 +313,7 @@ Use real current prices for India.`;
                       {isCalculating ? (
                         <>
                           <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                          Calculating...
+                          Calculating Budget...
                         </>
                       ) : (
                         <>
@@ -229,7 +332,10 @@ Use real current prices for India.`;
                 <h2 className="text-3xl font-bold">Your Budget Estimate</h2>
                 <Button
                   variant="outline"
-                  onClick={() => setBudgetResult(null)}
+                  onClick={() => {
+                    setBudgetResult(null);
+                    setError(null);
+                  }}
                 >
                   Calculate Again
                 </Button>
