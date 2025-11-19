@@ -1,11 +1,19 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import Header from '@/components/landing/Header';
+import Hero from '@/components/landing/Hero';
+import Features from '@/components/landing/Features';
+import HowItWorks from '@/components/landing/HowItWorks';
+import TourPackages from '@/components/landing/TourPackages';
+import Footer from '@/components/landing/Footer';
 
 const Index = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4 text-foreground">Your Preview Will Appear Here</h1>
-      </div>
+    <div className="min-h-screen">
+      <Header />
+      <Hero />
+      <Features />
+      <HowItWorks />
+      <TourPackages />
+      <Footer />
     </div>
   );
 };
