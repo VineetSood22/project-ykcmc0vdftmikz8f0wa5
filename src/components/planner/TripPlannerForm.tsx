@@ -131,7 +131,7 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
             >
               <Checkbox
                 checked={formData.interests.includes(interest.id)}
-                onCheckedChange={() => toggleInterest(interest.id)}
+                className="pointer-events-none"
               />
               <div className="flex items-center gap-2">
                 <span className="text-2xl">{interest.icon}</span>
