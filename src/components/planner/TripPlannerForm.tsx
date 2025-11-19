@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -45,7 +45,7 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
     }
   };
 
-  const toggleInterest = (interestId: string) => {
+  const toggleInterest = useCallback((interestId: string) => {
     console.log('Toggling interest:', interestId);
     setFormData(prev => ({
       ...prev,
@@ -53,27 +53,32 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
         ? prev.interests.filter(i => i !== interestId)
         : [...prev.interests, interestId]
     }));
-  };
+  }, []);
 
-  const handleStateChange = (value: string) => {
+  const handleStateChange = useCallback((value: string) => {
     console.log('State changed to:', value);
     setFormData(prev => ({...prev, state: value, selectedDestinations: []}));
-  };
+  }, []);
 
-  const handleBudgetChange = (value: string) => {
+  const handleBudgetChange = useCallback((value: string) => {
     console.log('Budget changed to:', value);
     setFormData(prev => ({...prev, budget: value}));
-  };
+  }, []);
 
-  const handleTransportChange = (transportId: string) => {
+  const handleTransportChange = useCallback((transportId: string) => {
     console.log('Transport changed to:', transportId);
     setFormData(prev => ({...prev, transport: transportId}));
-  };
+  }, []);
 
-  const handleAccommodationChange = (value: string) => {
+  const handleAccommodationChange = useCallback((value: string) => {
     console.log('Accommodation changed to:', value);
     setFormData(prev => ({...prev, accommodation: value}));
-  };
+  }, []);
+
+  const handleDestinationsChange = useCallback((destinations: string[]) => {
+    console.log('Destinations changed to:', destinations);
+    setFormData(prev => ({...prev, selectedDestinations: destinations}));
+  }, []);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
@@ -102,10 +107,7 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
         <DestinationSelector
           state={formData.state}
           selectedDestinations={formData.selectedDestinations}
-          onDestinationsChange={(destinations) => {
-            console.log('Destinations changed to:', destinations);
-            setFormData(prev => ({...prev, selectedDestinations: destinations}));
-          }}
+          onDestinationsChange={handleDestinationsChange}
         />
       )}
 
