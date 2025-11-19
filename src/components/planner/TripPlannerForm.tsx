@@ -81,7 +81,7 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
       <div className="space-y-3">
         <Label className="text-lg font-semibold">Which state do you want to explore?</Label>
         <Select 
-          value={formData.state || undefined}
+          value={formData.state}
           onValueChange={handleStateChange}
         >
           <SelectTrigger className="w-full h-12 text-base">
@@ -131,7 +131,7 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
         <div className="space-y-3">
           <Label className="text-lg font-semibold">Budget per person</Label>
           <Select 
-            value={formData.budget || undefined}
+            value={formData.budget}
             onValueChange={handleBudgetChange}
           >
             <SelectTrigger className="h-12 text-base">
@@ -202,7 +202,7 @@ const TripPlannerForm = ({ onGenerate, isGenerating }: TripPlannerFormProps) => 
       <div className="space-y-3">
         <Label className="text-lg font-semibold">Accommodation preference</Label>
         <Select 
-          value={formData.accommodation || undefined}
+          value={formData.accommodation}
           onValueChange={handleAccommodationChange}
         >
           <SelectTrigger className="h-12 text-base">
